@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能健康生活助手成品 - 智慧膳食与健康厨房 | AI Health & Kitchen</title>
+    <style>
+        /* 基础样式复刻特斯拉官网 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body, html {
+            height: 100%;
+            overflow-x: hidden;
+            background-color: #000;
+        }
+
+        /* 顶部导航栏 */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            z-index: 10;
+            background: transparent;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            color: #fff;
+            text-transform: uppercase;
+        }
+
+        nav {
+            display: flex;
+            gap: 24px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            padding: 4px 12px;
+            border-radius: 4px;
+        }
+
+        nav a:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        /* 全屏产品区域 */
+        .section {
+            position: relative;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18vh 20px 12vh 20px; /* 优化纯按钮布局下的上下视觉间距 */
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            scroll-snap-align: start;
+        }
+
+        /* 滚动容器 */
+        .container {
+            height: 100vh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+        }
+
+        /* 特斯拉标志性的渐入动画 */
+        .animate-fade {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* 各区域渐变和文字颜色适配 */
+        .section-title {
+            text-align: center;
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .section-title h1 {
+            font-size: 40px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .section-title p {
+            font-size: 14px;
+            color: #e2e8f0;
+        }
+
+        .section-title p span {
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        /* 数据指标横栏 - 深度致敬特斯拉车速/续航参数面板 */
+        .stats-panel {
+            display: flex;
+            gap: 40px;
+            margin-top: 20px;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 15px 30px;
+            border-radius: 12px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .stat-item {
+            text-align: center;
+            color: #fff;
+        }
+
+        .stat-val {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .stat-lbl {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #cbd5e1;
+            margin-top: 4px;
+        }
+
+        /* 特斯拉经典的单/双按钮容器 */
+        .cta-buttons {
+            display: flex;
+            gap: 24px;
+            width: 100%;
+            max-width: 400px;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 24px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background-color: rgba(255, 255, 255, 0.8);
+            color: #171a20;
+        }
+
+        .btn-primary:hover {
+            background-color: rgba(255, 255, 255, 1);
+        }
+
+        .btn-secondary {
+            background-color: rgba(23, 26, 32, 0.7);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(23, 26, 32, 0.9);
+        }
+
+        /* 底部箭头微动效 */
+        .arrow-down {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #fff;
+            animation: bounce 2s infinite;
+            cursor: pointer;
+        }
+
+        /* 统一磨砂玻璃弹窗模态框样式 */
+        .dify-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(15px);
+            z-index: 100;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .dify-modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        .modal-content {
+            width: 100%;
+            max-width: 1000px;
+            height: 85vh;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            background: rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .close-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        .modal-iframe {
+            width: 100%;
+            height: calc(100% - 66px);
+            border: none;
+            background: transparent !important;
+        }
+
+        /* 动画定义 */
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translate(-50%, 0); }
+            40% { transform: translate(-50%, -10px); }
+            60% { transform: translate(-50%, -5px); }
+        }
+
+        /* 背景图源切换 */
+        #model-1 { background-image: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1920&q=80'); }
+        #model-2 { background-image: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=1920&q=80'); }
+        #model-3 { background-image: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1920&q=80'); }
+        #model-4 { background-image: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1920&q=80'); }
+
+        /* 移动端适配 */
+        @media (max-width: 768px) {
+            header { padding: 20px; }
+            nav { display: none; }
+            .stats-panel { gap: 20px; padding: 10px 15px; }
+            .stat-val { font-size: 18px; }
+            .cta-buttons { flex-direction: column; gap: 12px; padding: 0 20px; }
+            .dify-modal { padding: 20px; }
+            .modal-content { height: 90vh; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">HEALTH KITCHEN</div>
+        <nav>
+            <a href="#model-1">拍照识别</a>
+            <a href="#model-2">健身规划</a>
+            <a href="#model-3">饮食食谱</a>
+            <a href="#model-4">AI健康助手</a>
+        </nav>
+        <div>
+            <a href="#" style="text-decoration: none; color: #fff; font-size: 14px; font-weight: 500; background: rgba(255,255,255,0.2); padding: 6px 16px; border-radius: 4px;">控制台</a>
+        </div>
+    </header>
+
+    <div class="dify-modal" id="difyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle">🤖 AI 智能健康系统</div>
+                <button class="close-btn" id="closeModal">×</button>
+            </div>
+            <iframe 
+                class="modal-iframe" 
+                id="modalIframe"
+                src="" 
+                allow="microphone; camera">
+            </iframe>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <section class="section" id="model-1">
+            <div class="section-title animate-fade">
+                <h1>视觉卡路里识别系统</h1>
+                <p>实时拍照深度解析，生成<span id="textTriggerReport">综合健康报告</span></p>
+                <div class="stats-panel">
+                    <div class="stat-item">
+                        <div class="stat-val">850 kcal</div>
+                        <div class="stat-lbl">校准总摄入</div>
+                    </div>
+                    <div class="stat-item" style="border-left: 1px solid rgba(255,255,255,0.3); padding-left: 20px;">
+                        <div class="stat-val">65 / 100</div>
+                        <div class="stat-lbl">综合健康评分</div>
+                    </div>
+                    <div class="stat-item" style="border-left: 1px solid rgba(255,255,255,0.3); padding-left: 20px;">
+                        <div class="stat-val">FatSecret</div>
+                        <div class="stat-lbl">数据库校准</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cta-buttons animate-fade" style="animation-delay: 0.3s;">
+                <button class="btn btn-secondary" onclick="openDifyModal('calorie')">开启视觉卡路里识别</button>
+            </div>
+
+            <div class="arrow-down">↓</div>
+        </section>
+
+        <section class="section" id="model-2">
+            <div class="section-title">
+                <h1>全能型基因级健身规划</h1>
+                <p>安全第一 ｜ 体态优先 ｜ 温和减脂</p>
+                <div class="stats-panel">
+                    <div class="stat-item">
+                        <div class="stat-val">4+2+1</div>
+                        <div class="stat-lbl">每周训练模式</div>
+                    </div>
+                    <div class="stat-item" style="border-left: 1px solid rgba(255,255,255,0.3); padding-left: 20px;">
+                        <div class="stat-val">15%</div>
+                        <div class="stat-lbl">目标体脂率</div>
+                    </div>
+                    <div class="stat-item" style="border-left: 1px solid rgba(255,255,255,0.3); padding-left: 20px;">
+                        <div class="stat-val">500 μmol/L</div>
+                        <div class="stat-lbl">高风险监测防御</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cta-buttons">
+                <button class="btn btn-primary" onclick="openDifyModal('fitness')">定制基因级健身方案</button>
+            </div>
+
+            <div class="arrow-down">↓</div>
+        </section>
+
+        <section class="section" id="model-3">
+            <div class="section-title">
+                <h1>专属科学增肌食谱</h1>
+                <p>16周进阶分化管理，激发纯肌肉生长蓝图</p>
+                <div class="stats-panel">
+                    <div class="stat-item">
+                        <div class="stat-val">2700+</div>
+                        <div class="stat-lbl">每日热量(大卡)</div>
+                    </div>
+                    <div class="stat-item" style="border-left: 1px solid rgba(255,255,255,0.3); padding-left: 20px;">
+                        <div class="stat-val">110g-150g</div>
+                        <div class="stat-lbl">精准蛋白质</div>
+                    </div>
+                    <div class="stat-item" style="border-left: 1px solid rgba(255,255,255,0.3); padding-left: 20px;">
+                        <div class="stat-val">低GI</div>
+                        <div class="stat-lbl">优质全谷物</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cta-buttons">
+                <button class="btn btn-primary" onclick="openDifyModal('recipe')">获取专属科学食谱</button>
+            </div>
+
+            <div class="arrow-down">↓</div>
+        </section>
+
+        <section class="section" id="model-4">
+            <div class="section-title">
+                <h1>AI健康助手</h1>
+                <p>24小时智能健康顾问，个性化健康管理专家</p>
+                <div class="stats-panel">
+                    <div class="stat-item">
+                        <div class="stat-val">¥30 以内</div>
+                        <div class="stat-lbl">控预算限额</div>
+                    </div>
+                    <div class="stat-item" style="border-left: 1px solid rgba(255,255,255,0.3); padding-left: 20px;">
+                        <div class="stat-val">低卡清淡</div>
+                        <div class="stat-lbl">健康饮食推荐</div>
+                    </div>
+                    <div class="stat-item" style="border-left: 1px solid rgba(255,255,255,0.3); padding-left: 20px;">
+                        <div class="stat-val">0 失败</div>
+                        <div class="stat-lbl">健康方案指导</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cta-buttons">
+                <button class="btn btn-primary" onclick="openDifyModal('assistant')">咨询 24h AI健康顾问</button>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // 特斯拉式的动态懒加载及视差渐入逻辑
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                const title = entry.target.querySelector('.section-title');
+                const buttons = entry.target.querySelector('.cta-buttons');
+                
+                if (entry.isIntersecting) {
+                    title.classList.add('animate-fade');
+                    if (buttons) buttons.classList.add('animate-fade');
+                    history.pushState(null, null, `#${entry.target.id}`);
+                } else {
+                    title.classList.remove('animate-fade');
+                    if (buttons) buttons.classList.remove('animate-fade');
+                }
+            });
+        }, { threshold: 0.5 });
+
+        document.querySelectorAll('.section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // 统一控制全局弹窗及对应的 Dify 路由分发
+        const difyModal = document.getElementById('difyModal');
+        const modalIframe = document.getElementById('modalIframe');
+        const modalTitle = document.getElementById('modalTitle');
+        const closeModal = document.getElementById('closeModal');
+        const textTriggerReport = document.getElementById('textTriggerReport');
+
+        // 发布 Dify WebApp 后，将下面的空字符串替换为 WebApp 地址。
+        // 也可以在加载本页面前设置 window.DIFY_APP_URL。
+        window.DIFY_APP_URL = window.DIFY_APP_URL || '';
+
+        // 不同类型按钮对应的 Dify 映射配置
+        const difyConfig = {
+            calorie: {
+                title: '📊 视觉卡路里识别系统',
+                url: window.DIFY_APP_URL
+            },
+            fitness: {
+                title: '🏋️‍♂️ 全能型基因级健身规划',
+                url: window.DIFY_APP_URL
+            },
+            recipe: {
+                title: '🍳 专属科学增肌食谱',
+                url: window.DIFY_APP_URL
+            },
+            assistant: {
+                title: '🤖 24小时 AI健康顾问',
+                url: window.DIFY_APP_URL
+            }
+        };
+
+        // 打开弹窗方法
+        function openDifyModal(type) {
+            const config = difyConfig[type];
+            if (config) {
+                if (!config.url) {
+                    alert('请先在 demo/index.html 中配置 window.DIFY_APP_URL。');
+                    return;
+                }
+                modalTitle.innerHTML = config.title;
+                modalIframe.src = config.url;
+                difyModal.classList.add('active');
+                document.body.style.overflow = 'hidden'; // 锁定主页面滚动
+            }
+        }
+
+        // 关闭弹窗方法
+        function hideDifyModal() {
+            difyModal.classList.remove('active');
+            document.body.style.overflow = ''; // 恢复主页面滚动
+            modalIframe.src = ''; // 清空 iframe 路由，防止后台持续挂载消耗性能
+        }
+
+        // 额外绑定：第1部分副标题中“综合健康报告”文本点击触发
+        textTriggerReport.addEventListener('click', () => openDifyModal('calorie'));
+
+        // 关闭按钮与背景遮罩点击事件监听
+        closeModal.addEventListener('click', hideDifyModal);
+        difyModal.addEventListener('click', (e) => {
+            if (e.target === difyModal) hideDifyModal();
+        });
+
+        // ESC 快捷键退出弹窗
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && difyModal.classList.contains('active')) {
+                hideDifyModal();
+            }
+        });
+
+        // 跨域穿透扣底透明化处理（如处于同域同端口环境会自动生效）
+        function applyTransparentStyle(iframeElement) {
+            try {
+                const iframeDoc = iframeElement.contentDocument || iframeElement.contentWindow.document;
+                const style = iframeDoc.createElement('style');
+                style.textContent = `
+                    body, html, #root, .flex-col, 
+                    [class*="bg-white"], 
+                    [class*="bg-gray-"], 
+                    [class*="bg-components-"] {
+                        background: transparent !important;
+                        background-color: transparent !important;
+                    }
+                    h1, h2, h3, h4, h5, p, span, div, textarea {
+                        color: #ffffff !important;
+                    }
+                    [class*="bg-gray-50"], [class*="bg-gray-100"] {
+                        background: rgba(255, 255, 255, 0.05) !important;
+                    }
+                    [class*="border-t"] {
+                        background: rgba(0, 0, 0, 0.2) !important;
+                        backdrop-filter: blur(10px);
+                        border-top: 1px solid rgba(255,255,255,0.1) !important;
+                    }
+                `;
+                iframeDoc.head.appendChild(style);
+            } catch (e) {
+                console.warn("无法穿透修改该 iframe 样式，需要本地环境与 Dify 满足同源策略条件。");
+            }
+        }
+
+        modalIframe.addEventListener('load', () => applyTransparentStyle(modalIframe));
+    </script>
+</body>
+</html>
