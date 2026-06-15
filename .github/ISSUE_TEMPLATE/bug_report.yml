@@ -1,0 +1,16 @@
+name: Workflow issue
+description: Report a reproducible Dify workflow or validation issue
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: Use synthetic or redacted health information only.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Environment
+      description: Dify version, model provider, and relevant validation logs.
+
